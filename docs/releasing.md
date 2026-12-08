@@ -206,7 +206,7 @@ refused.
 ### Environments
 
 Reviewers are people, not teams, and "Allow administrators to bypass
-configured protection rules" is off in each.
+configured protection rules" is off in `release` and `canary`.
 
 Each environment is made, with its rules, before a workflow that names it
 first runs: a job that names an environment that does not exist makes it,
@@ -218,9 +218,10 @@ pushed, and `canary` before its workflow is started.
 - [ ] **`canary`:** deployment branches limited to `main`. It holds the
       secret `CANARY_WEBHOOK` and the variables `CANARY_SENDER` and
       `CANARY_CHANNEL`.
-- [ ] No other environment. The one named `copilot` that GitHub made at
-      Copilot's first review here was deleted, as recorded under "What the
-      bring-up showed" below.
+- [ ] No other environment but `copilot`, which GitHub makes itself, with
+      no rule, at a Copilot review of a pull request when it is missing. It
+      is left as GitHub makes it: nothing is ever stored in it, and no
+      trust rule names it.
 
 ## The canary
 
@@ -318,12 +319,14 @@ The repository was created on 8 December 2026.
       after their runs, its two files were removed by the pull request that
       recorded it, and the `probe` environment was deleted once that pull
       request was merged. GitHub keeps the records of its deployments.
-- [ ] An environment named `copilot`, with no rule and with administrators
+- [x] An environment named `copilot`, with no rule and with administrators
       allowed to bypass, was made by GitHub itself, with no actor in the
       organisation's audit log, two seconds after Copilot's first review of
       a pull request here began. It held no secret, no variable and no
-      deployment, and it was deleted on 8 December. Still to see: whether a
-      later review makes it again.
+      deployment, and it was deleted on 8 December. GitHub made it again,
+      the same way, at the first review after the deletion, one second
+      after that review began. So it is left as GitHub makes it, as the
+      checklist under "Environments" says.
 - [ ] Whether `uses: $/` (GitHub's reference to the running repository at
       the running commit) takes an action that is the repository's root. If
       it does, the canary and the self-test use it in place of `uses: ./`
