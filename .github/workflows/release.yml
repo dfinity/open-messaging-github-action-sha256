@@ -1,0 +1,123 @@
+name: Release
+
+# One maintainer pushes a signed tag on a commit of `main`. The job `check`
+# holds the tag to the rules below, a second maintainer then approves the
+# `release` environment, and the job `release` publishes. No credential is
+# stored, nothing is installed and nothing of the repository is run.
+#
+# The approval stands before this workflow's release and before nothing
+# else: the tag is public, and can be neither moved nor deleted, from the
+# moment it is pushed. What GitHub holds for the code is the ruleset of
+# `main`, and the README's checks of a release show that the tagged commit
+# is on `main`. docs/releasing.md says what each step is good for.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REPO: ${{ github.repository }}
+  TAG: ${{ github.ref_name }}
+  PUSHED: ${{ github.sha }} # the commit the pushed tag points at
+
+jobs:
+  # Before anyone is asked to approve: a tag that fails here is not published.
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # to read the tag, and two files of the tagged commit
+      actions: read # to read the runs that the push of the tagged commit to `main` started
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the tag
+        id: tag
+        run: |
+          set -euo pipefail
+          fail() { echo "::error title=Release::$1"; exit 1; }
+
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "the tag is not of the form vX.Y.Z"
+
+          ref_type=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq .object.type)
+          tag_sha=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq .object.sha)
+          [ "$ref_type" = tag ] || fail "the tag is not an annotated tag"
+
+          target_type=$(gh api "repos/$REPO/git/tags/$tag_sha" --jq .object.type)
+          commit=$(gh api "repos/$REPO/git/tags/$tag_sha" --jq .object.sha)
+          verified=$(gh api "repos/$REPO/git/tags/$tag_sha" --jq .verification.verified)
+          [ "$target_type" = commit ] || fail "the tag does not point at a commit"
+          [ "$verified" = true ] || fail "the tag's signature is not verified"
+          [ "$commit" = "$PUSHED" ] || fail "the tag moved since this run started"
+
+          on_main=$(gh api "repos/$REPO/compare/$commit...main" --jq .status)
+          [ "$on_main" = ahead ] || [ "$on_main" = identical ] || fail "the tagged commit is not on main"
+
+          signed=$(gh api "repos/$REPO/commits/$commit" --jq .commit.verification.verified)
+          [ "$signed" = true ] || fail "the tagged commit is not signed"
+
+          # The runs that the push of this commit to `main` started, and no other run of the same name.
+          for workflow in ci.yml selftest.yml; do
+            green=$(gh api "repos/$REPO/actions/workflows/$workflow/runs?head_sha=$commit&event=push&branch=main&per_page=100" \
+              --jq '.workflow_runs | (length > 0) and all(.conclusion == "success")')
+            [ "$green" = true ] || fail "the workflow \`$workflow\` is not green for the push of the tagged commit to main"
+          done
+
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Check the version and the changelog
+        env:
+          COMMIT: ${{ steps.tag.outputs.commit }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error title=Release::$1"; exit 1; }
+          version="${TAG#v}"
+
+          gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/package.json?ref=$COMMIT" > "$RUNNER_TEMP/package.json"
+          gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/CHANGELOG.md?ref=$COMMIT" > "$RUNNER_TEMP/CHANGELOG.md"
+
+          [ "$(jq -r .version "$RUNNER_TEMP/package.json")" = "$version" ] || fail "package.json does not state version $version"
+
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' "$RUNNER_TEMP/CHANGELOG.md" > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || fail "CHANGELOG.md has no section for $version"
+
+  release:
+    name: release
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write # to publish the release
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error title=Release::$1"; exit 1; }
+          version="${TAG#v}"
+
+          # The notes are read here, from the commit that the job `check` held to its rules, and not handed over
+          # as a job's output: the runner drops an output that it takes for a secret, with a warning only.
+          gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/CHANGELOG.md?ref=$PUSHED" > "$RUNNER_TEMP/CHANGELOG.md"
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' "$RUNNER_TEMP/CHANGELOG.md" > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || fail "CHANGELOG.md has no section for $version"
+
+          gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"

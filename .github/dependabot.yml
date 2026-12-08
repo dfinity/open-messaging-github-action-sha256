@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - '*'
+
+  # Development only: the action itself has no dependency.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      development:
+        patterns:
+          - '*'
+    # The types stay those of the Node the action runs on.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major

@@ -1,0 +1,315 @@
+name: Self-test
+
+# The action as a runner runs it: `uses: ./` against mock doors that listen on
+# the runner itself, on every kind of machine a consumer may put it on. A last
+# job reads the logs of the others and searches them for the secrets of the
+# run, in the writings that a runner does not mask: test/selftest/scan.mjs
+# says which those are, and what holds the rest.
+#
+# The steps of a leg, and what must come of each, are the table in
+# test/selftest/scenarios.mjs. test/selftest.test.mjs plays the same steps on
+# a developer's machine, and holds this file:
+# - that it runs for every pull request and for every push to `main`, with
+#   no filter that leaves one out;
+# - every step of `post` and of `keyless`: the set-up, the doors, each step
+#   of the table word for word, and the check, with no step added, left out,
+#   switched off or passed over;
+# - the legs of `post`, by runner and container, and that a leg that fails
+#   does not end the others;
+# - the steps of `logs`, the script that fetches the logs (of this attempt,
+#   and of the earlier ones) and the scan as its last step, with no condition
+#   and with as many legs as `post` has;
+# - where `keyless` is left out, and that it may ask for its identity token
+#   where it runs;
+# - that the closing job passes when `post`, `logs` and `keyless` passed (or
+#   `keyless` was skipped where it is left out), and in no other case.
+# A change to one of these is made in that test too: its message says what
+# the line is for. A name, a comment and the commit an action is pinned to
+# are free. What holds for every workflow file (permissions, pins, time
+# limits, what a checkout keeps) is held by test/invariants.test.mjs.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+# A pull request has one group, and a newer push to it ends the run before
+# it. A push to `main` has a group of its own: no run of `main` is cancelled
+# or left waiting behind another.
+concurrency:
+  group: selftest-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  post:
+    name: post (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    # Empty for a leg that runs on the runner's own machine.
+    container: ${{ matrix.container }}
+    timeout-minutes: 10
+    permissions:
+      contents: read # to check the repository out
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux x64
+            os: ubuntu-latest
+          - name: linux arm64
+            os: ubuntu-24.04-arm
+          - name: windows
+            os: windows-latest
+          - name: macos
+            os: macos-latest
+          # A container without Node: the action runs on the Node the runner
+          # mounts under /__e, and so do the doors. The images are pinned by
+          # digest and are not updated by Dependabot: docs/releasing.md.
+          - name: debian container
+            os: ubuntu-latest
+            container: debian:13.8-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+            runner-node: /__e/node24/bin
+          - name: alpine container
+            os: ubuntu-latest
+            container: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+            runner-node: /__e/node24_alpine/bin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: ${{ !matrix.container }}
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Put the runner's own Node on the path
+        if: ${{ matrix.container }}
+        env:
+          RUNNER_NODE: ${{ matrix.runner-node }}
+        run: echo "$RUNNER_NODE" >> "$GITHUB_PATH"
+
+      # The doors mask the addresses that hold a secret before any step is
+      # given one, as GitHub does for a secret of the repository.
+      - name: Start the doors
+        id: door
+        run: node test/selftest/serve.mjs start
+
+      - name: A post to a webhook address
+        id: webhook
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          webhook: ${{ steps.door.outputs.webhook }}
+          message: 'selftest webhook: the nightly build is green'
+
+      - name: A post through a sender, by the name of the channel
+        id: sender
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          sender: ${{ steps.door.outputs.sender }}
+          channel: selftest
+          message: 'selftest sender: posted by the name of the channel'
+
+      - name: A reply in the thread of that post
+        id: reply
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          sender: ${{ steps.door.outputs.sender }}
+          channel: selftest
+          thread: ${{ steps.sender.outputs.message-id }}
+          message: 'selftest reply: under the post before'
+
+      - name: A payload with text an outsider chose
+        id: untrusted
+        uses: ./ # zizmor: ignore[self-repository]
+        env:
+          TITLE: 'Fix <!channel> & <https://example.test|a link> in `code`'
+        with:
+          webhook: ${{ steps.door.outputs.webhook }}
+          payload: '{"text": "selftest untrusted: ${env:TITLE}", "username": "selftest"}'
+          escape-env: TITLE
+
+      - name: A post that the door takes at the second attempt
+        id: repeat
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          webhook: ${{ steps.door.outputs.flaky }}
+          message: 'selftest repeat: posted at the second attempt'
+
+      - name: An answer made of lines a runner would obey
+        id: hostile
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          webhook: ${{ steps.door.outputs.hostile }}
+          message: 'selftest hostile: the answer is not the door speaking'
+          fail-on-error: false
+
+      # This step fails, and its error shows on the run: that is the test.
+      - name: A refused post fails its step (an error here is expected)
+        id: refused
+        continue-on-error: true
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          webhook: ${{ steps.door.outputs.gone }}
+          message: 'selftest refused: no webhook has this address'
+
+      - name: Inputs that do not go together
+        id: invalid
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          webhook: ${{ steps.door.outputs.webhook }}
+          channel: selftest
+          message: 'selftest invalid: a webhook takes no channel'
+          fail-on-error: false
+
+      - name: What the steps said, and what the doors saw
+        if: ${{ !cancelled() && steps.door.outcome == 'success' }}
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: node test/selftest/check.mjs
+
+  # The run's own identity token, issued by GitHub, proves a sender to a mock
+  # door that verifies it with the keys GitHub publishes. No install is needed.
+  keyless:
+    name: keyless
+    # A pull request from a fork has no identity token to ask for. A run that
+    # Dependabot started is given a fork's rights, and so is a re-run of it,
+    # and is left out with it. GitHub gives a run the rights of the actor that
+    # started it, not of the author of the pull request.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # to check the repository out
+      id-token: write # to ask for the run's identity token, which proves the sender to the mock door
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Start the doors, with the keys GitHub publishes
+        id: door
+        run: node test/selftest/serve.mjs start --keyless
+
+      - name: A post without a credential
+        id: keyless
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          sender: ${{ steps.door.outputs.keyless }}
+          channel: selftest
+          message: 'selftest keyless: the run proved the sender'
+
+      - name: A sender that trusts another repository
+        id: stranger
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          sender: ${{ steps.door.outputs.stranger }}
+          channel: selftest
+          message: 'selftest stranger: no rule of this sender names the run'
+          fail-on-error: false
+
+      - name: What the steps said, and what the doors saw
+        if: ${{ !cancelled() && steps.door.outcome == 'success' }}
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: node test/selftest/check.mjs --keyless
+
+  logs:
+    name: logs
+    if: ${{ !cancelled() }}
+    needs:
+      - post
+      - keyless
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # to read the logs of this run's other jobs
+      contents: read # to check the repository out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Fetch the logs of the jobs that are done
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/logs"
+          # A job that was skipped is listed as completed and has no log.
+          gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.status == "completed" and .conclusion != "skipped") | .id' > "$RUNNER_TEMP/jobs"
+          while read -r id; do
+            # A log may not be there the moment its job ends.
+            for try in 1 2 3 4 5 6; do
+              # A log holds the colours a runner writes: `gh api` prints such bytes only when told to.
+              if gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" > "$RUNNER_TEMP/logs/$id.txt"; then
+                break
+              fi
+              if [ "$try" = 6 ]; then
+                echo "the log of job $id could not be read"
+                exit 1
+              fi
+              sleep 10
+            done
+          done < "$RUNNER_TEMP/jobs"
+          # A job that a re-run ran again is in no later attempt's list, and its
+          # log of the earlier attempt is still served: the logs of every earlier
+          # attempt are read too. A job that never started has no log.
+          mkdir "$RUNNER_TEMP/earlier"
+          gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100" \
+            --jq '.jobs[] | select(.run_attempt < (env.GITHUB_RUN_ATTEMPT | tonumber) and .status == "completed" and .conclusion != "skipped" and (.steps | length) > 0) | .id' > "$RUNNER_TEMP/earlier-jobs"
+          while read -r id; do
+            if ! gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" > "$RUNNER_TEMP/earlier/$id.txt"; then
+              echo "the log of job $id of an earlier attempt could not be read"
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/earlier-jobs"
+      # Six legs: six of the logs must hold the line that closes the check of
+      # the whole table of `post` in this run, one for each leg. The number
+      # counts nothing else: the log of `keyless`, an empty log and a log
+      # that was cut before its check are no legs. The logs of earlier
+      # attempts are searched too, and never counted.
+      - name: No log holds a secret of the run
+        run: node test/selftest/scan.mjs "$RUNNER_TEMP/logs" --legs 6 --also "$RUNNER_TEMP/earlier"
+
+  # The one required check of this workflow: a required check is a job's name.
+  selftest:
+    name: selftest
+    if: always()
+    needs:
+      - post
+      - keyless
+      - logs
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Every leg passed
+        env:
+          POST: ${{ needs.post.result }}
+          KEYLESS: ${{ needs.keyless.result }}
+          LOGS: ${{ needs.logs.result }}
+          # The reverse of the condition of the job `keyless`.
+          NO_TOKEN: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]') }}
+        run: |
+          set -euo pipefail
+          echo "post=$POST keyless=$KEYLESS logs=$LOGS no-token=$NO_TOKEN"
+          [ "$POST" = success ]
+          [ "$LOGS" = success ]
+          # A pull request from a fork, or a run that Dependabot started, has no identity token to ask for.
+          if [ "$NO_TOKEN" = true ]; then
+            [ "$KEYLESS" = skipped ]
+          else
+            [ "$KEYLESS" = success ]
+          fi

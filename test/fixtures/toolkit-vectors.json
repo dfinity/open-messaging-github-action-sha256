@@ -1,0 +1,758 @@
+{
+  "about": [
+    "What @actions/core reads and writes, case by case. Made by test/fixtures/generate-toolkit-vectors.mjs and never edited by hand.",
+    "Where the toolkit wrote the platform's line end (os.EOL), a text holds the marker named in \"eol\".",
+    "inputs: getInput(name), with \"variable\" holding \"raw\" (null: not set). \"variable\" is the one the toolkit asked for.",
+    "data: debug(data). \"escaped\" is the data as the line carries it.",
+    "properties: notice('x', { title: property }). \"escaped\" is the property as the line carries it.",
+    "masks: setSecret(value).",
+    "outputs: setOutput(name, value) for each of \"calls\", in one process whose GITHUB_OUTPUT names an empty file. \"file\" is the file afterwards; \"uuid\" is the random part of the delimiter of a call.",
+    "annotations: notice, warning or error(message, { title }).",
+    "info: info(message)."
+  ],
+  "toolkit": {
+    "name": "@actions/core",
+    "version": "3.0.1"
+  },
+  "generated": "2026-12-08",
+  "eol": "<EOL>",
+  "inputs": [
+    {
+      "name": "webhook",
+      "variable": "INPUT_WEBHOOK",
+      "raw": "https://gateway.test/api/hooks/WH-0007/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "value": "https://gateway.test/api/hooks/WH-0007/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    },
+    {
+      "name": "sender",
+      "variable": "INPUT_SENDER",
+      "raw": null,
+      "value": ""
+    },
+    {
+      "name": "channel",
+      "variable": "INPUT_CHANNEL",
+      "raw": "CH-000012",
+      "value": "CH-000012"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "Build finished",
+      "value": "Build finished"
+    },
+    {
+      "name": "payload",
+      "variable": "INPUT_PAYLOAD",
+      "raw": "{\"text\":\"Build finished\"}",
+      "value": "{\"text\":\"Build finished\"}"
+    },
+    {
+      "name": "thread",
+      "variable": "INPUT_THREAD",
+      "raw": "MSG-000312",
+      "value": "MSG-000312"
+    },
+    {
+      "name": "escape-env",
+      "variable": "INPUT_ESCAPE-ENV",
+      "raw": "PR_TITLE, BRANCH",
+      "value": "PR_TITLE, BRANCH"
+    },
+    {
+      "name": "allow-mentions",
+      "variable": "INPUT_ALLOW-MENTIONS",
+      "raw": "users",
+      "value": "users"
+    },
+    {
+      "name": "fail-on-error",
+      "variable": "INPUT_FAIL-ON-ERROR",
+      "raw": "false",
+      "value": "false"
+    },
+    {
+      "name": "retries",
+      "variable": "INPUT_RETRIES",
+      "raw": "3",
+      "value": "3"
+    },
+    {
+      "name": "timeout",
+      "variable": "INPUT_TIMEOUT",
+      "raw": "60",
+      "value": "60"
+    },
+    {
+      "name": "Webhook",
+      "variable": "INPUT_WEBHOOK",
+      "raw": "capitalised",
+      "value": "capitalised"
+    },
+    {
+      "name": "WEBHOOK",
+      "variable": "INPUT_WEBHOOK",
+      "raw": "upper case",
+      "value": "upper case"
+    },
+    {
+      "name": "Fail-On-Error",
+      "variable": "INPUT_FAIL-ON-ERROR",
+      "raw": "True",
+      "value": "True"
+    },
+    {
+      "name": "camelCase",
+      "variable": "INPUT_CAMELCASE",
+      "raw": "camel case",
+      "value": "camel case"
+    },
+    {
+      "name": "my input",
+      "variable": "INPUT_MY_INPUT",
+      "raw": "one blank",
+      "value": "one blank"
+    },
+    {
+      "name": "two  blanks",
+      "variable": "INPUT_TWO__BLANKS",
+      "raw": "two blanks in a row",
+      "value": "two blanks in a row"
+    },
+    {
+      "name": " padded ",
+      "variable": "INPUT__PADDED_",
+      "raw": "a blank at each end",
+      "value": "a blank at each end"
+    },
+    {
+      "name": "with-hyphen and blank",
+      "variable": "INPUT_WITH-HYPHEN_AND_BLANK",
+      "raw": "a hyphen and a blank",
+      "value": "a hyphen and a blank"
+    },
+    {
+      "name": "under_score",
+      "variable": "INPUT_UNDER_SCORE",
+      "raw": "an underscore",
+      "value": "an underscore"
+    },
+    {
+      "name": "dotted.name",
+      "variable": "INPUT_DOTTED.NAME",
+      "raw": "a dot",
+      "value": "a dot"
+    },
+    {
+      "name": "digits123",
+      "variable": "INPUT_DIGITS123",
+      "raw": "digits",
+      "value": "digits"
+    },
+    {
+      "name": "tab\tname",
+      "variable": "INPUT_TAB\tNAME",
+      "raw": "a tab is no blank",
+      "value": "a tab is no blank"
+    },
+    {
+      "name": "caf\u00e9",
+      "variable": "INPUT_CAF\u00c9",
+      "raw": "a letter beyond ASCII",
+      "value": "a letter beyond ASCII"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": null,
+      "value": ""
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "",
+      "value": ""
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "   ",
+      "value": ""
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": " \t\r\n ",
+      "value": ""
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "  blanks at both ends  ",
+      "value": "blanks at both ends"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "\ttabs at both ends\t",
+      "value": "tabs at both ends"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "a line break at the end\n",
+      "value": "a line break at the end"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "\r\nline breaks at both ends\r\n",
+      "value": "line breaks at both ends"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "inner   blanks  stay",
+      "value": "inner   blanks  stay"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "first line\n  second line, indented\n\nfourth line\n",
+      "value": "first line\n  second line, indented\n\nfourth line"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "\u00a0a no-break space and an ideographic one\u3000",
+      "value": "a no-break space and an ideographic one"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "\u2028a line separator and a paragraph separator\u2029",
+      "value": "a line separator and a paragraph separator"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "\ufeffa byte order mark",
+      "value": "a byte order mark"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "\u200ba zero-width space stays\u200b",
+      "value": "\u200ba zero-width space stays\u200b"
+    },
+    {
+      "name": "message",
+      "variable": "INPUT_MESSAGE",
+      "raw": "\u0085a next-line character stays\u0085",
+      "value": "\u0085a next-line character stays\u0085"
+    },
+    {
+      "name": "escape-env",
+      "variable": "INPUT_ESCAPE-ENV",
+      "raw": "\n  PR_TITLE\n  BRANCH\n",
+      "value": "PR_TITLE\n  BRANCH"
+    }
+  ],
+  "data": [
+    {
+      "data": "plain words",
+      "escaped": "plain words",
+      "stdout": "::debug::plain words<EOL>"
+    },
+    {
+      "data": "",
+      "escaped": "",
+      "stdout": "::debug::<EOL>"
+    },
+    {
+      "data": "100% done",
+      "escaped": "100%25 done",
+      "stdout": "::debug::100%25 done<EOL>"
+    },
+    {
+      "data": "%",
+      "escaped": "%25",
+      "stdout": "::debug::%25<EOL>"
+    },
+    {
+      "data": "%25 is written again",
+      "escaped": "%2525 is written again",
+      "stdout": "::debug::%2525 is written again<EOL>"
+    },
+    {
+      "data": "a%0Ab holds no line break",
+      "escaped": "a%250Ab holds no line break",
+      "stdout": "::debug::a%250Ab holds no line break<EOL>"
+    },
+    {
+      "data": "first line\nsecond line",
+      "escaped": "first line%0Asecond line",
+      "stdout": "::debug::first line%0Asecond line<EOL>"
+    },
+    {
+      "data": "first line\r\nsecond line",
+      "escaped": "first line%0D%0Asecond line",
+      "stdout": "::debug::first line%0D%0Asecond line<EOL>"
+    },
+    {
+      "data": "a lone\rcarriage return",
+      "escaped": "a lone%0Dcarriage return",
+      "stdout": "::debug::a lone%0Dcarriage return<EOL>"
+    },
+    {
+      "data": "a line break at the end\n",
+      "escaped": "a line break at the end%0A",
+      "stdout": "::debug::a line break at the end%0A<EOL>"
+    },
+    {
+      "data": "\n\nline breaks at the start",
+      "escaped": "%0A%0Aline breaks at the start",
+      "stdout": "::debug::%0A%0Aline breaks at the start<EOL>"
+    },
+    {
+      "data": "a colon: and a comma, stay",
+      "escaped": "a colon: and a comma, stay",
+      "stdout": "::debug::a colon: and a comma, stay<EOL>"
+    },
+    {
+      "data": "all of them: %, \r, \n, :",
+      "escaped": "all of them: %25, %0D, %0A, :",
+      "stdout": "::debug::all of them: %25, %0D, %0A, :<EOL>"
+    },
+    {
+      "data": "beyond ASCII: caf\u00e9 \u2713",
+      "escaped": "beyond ASCII: caf\u00e9 \u2713",
+      "stdout": "::debug::beyond ASCII: caf\u00e9 \u2713<EOL>"
+    }
+  ],
+  "properties": [
+    {
+      "property": "Open Messaging",
+      "escaped": "Open Messaging",
+      "stdout": "::notice title=Open Messaging::x<EOL>"
+    },
+    {
+      "property": "plain",
+      "escaped": "plain",
+      "stdout": "::notice title=plain::x<EOL>"
+    },
+    {
+      "property": "a colon: here",
+      "escaped": "a colon%3A here",
+      "stdout": "::notice title=a colon%3A here::x<EOL>"
+    },
+    {
+      "property": "a comma, here",
+      "escaped": "a comma%2C here",
+      "stdout": "::notice title=a comma%2C here::x<EOL>"
+    },
+    {
+      "property": "100%",
+      "escaped": "100%25",
+      "stdout": "::notice title=100%25::x<EOL>"
+    },
+    {
+      "property": "%3A is written again",
+      "escaped": "%253A is written again",
+      "stdout": "::notice title=%253A is written again::x<EOL>"
+    },
+    {
+      "property": "two\nlines",
+      "escaped": "two%0Alines",
+      "stdout": "::notice title=two%0Alines::x<EOL>"
+    },
+    {
+      "property": "two\r\nlines",
+      "escaped": "two%0D%0Alines",
+      "stdout": "::notice title=two%0D%0Alines::x<EOL>"
+    },
+    {
+      "property": "a lone\rcarriage return",
+      "escaped": "a lone%0Dcarriage return",
+      "stdout": "::notice title=a lone%0Dcarriage return::x<EOL>"
+    },
+    {
+      "property": "all of them: %, \r, \n",
+      "escaped": "all of them%3A %25%2C %0D%2C %0A",
+      "stdout": "::notice title=all of them%3A %25%2C %0D%2C %0A::x<EOL>"
+    },
+    {
+      "property": "an equals sign = stays; so does a semicolon",
+      "escaped": "an equals sign = stays; so does a semicolon",
+      "stdout": "::notice title=an equals sign = stays; so does a semicolon::x<EOL>"
+    },
+    {
+      "property": "beyond ASCII: caf\u00e9 \u2713",
+      "escaped": "beyond ASCII%3A caf\u00e9 \u2713",
+      "stdout": "::notice title=beyond ASCII%3A caf\u00e9 \u2713::x<EOL>"
+    }
+  ],
+  "masks": [
+    {
+      "value": "12345678",
+      "stdout": "::add-mask::12345678<EOL>"
+    },
+    {
+      "value": "correct-horse-battery",
+      "stdout": "::add-mask::correct-horse-battery<EOL>"
+    },
+    {
+      "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "stdout": "::add-mask::0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef<EOL>"
+    },
+    {
+      "value": "https://gateway.test/api/hooks/WH-0007/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "stdout": "::add-mask::https://gateway.test/api/hooks/WH-0007/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef<EOL>"
+    },
+    {
+      "value": "first-line-of-a-secret\nsecond-line-of-a-secret",
+      "stdout": "::add-mask::first-line-of-a-secret%0Asecond-line-of-a-secret<EOL>"
+    },
+    {
+      "value": "first-line-of-a-secret\r\nsecond-line-of-a-secret",
+      "stdout": "::add-mask::first-line-of-a-secret%0D%0Asecond-line-of-a-secret<EOL>"
+    },
+    {
+      "value": "three\nlines\nof-a-secret",
+      "stdout": "::add-mask::three%0Alines%0Aof-a-secret<EOL>"
+    },
+    {
+      "value": "a-lone-carriage-return\rin-a-secret",
+      "stdout": "::add-mask::a-lone-carriage-return%0Din-a-secret<EOL>"
+    },
+    {
+      "value": "a-secret-that-ends-with-a-line-break\n",
+      "stdout": "::add-mask::a-secret-that-ends-with-a-line-break%0A<EOL>"
+    },
+    {
+      "value": "100%-secret",
+      "stdout": "::add-mask::100%25-secret<EOL>"
+    },
+    {
+      "value": "%0A-in-a-secret",
+      "stdout": "::add-mask::%250A-in-a-secret<EOL>"
+    },
+    {
+      "value": "a-colon:a-comma,a-secret",
+      "stdout": "::add-mask::a-colon:a-comma,a-secret<EOL>"
+    },
+    {
+      "value": "a secret with blanks",
+      "stdout": "::add-mask::a secret with blanks<EOL>"
+    },
+    {
+      "value": "beyond-ASCII-caf\u00e9",
+      "stdout": "::add-mask::beyond-ASCII-caf\u00e9<EOL>"
+    }
+  ],
+  "outputs": [
+    {
+      "calls": [
+        {
+          "name": "ok",
+          "value": "true",
+          "uuid": "fe80bda1-1a5f-43d9-8779-c2378415c0eb"
+        }
+      ],
+      "file": "ok<<ghadelimiter_fe80bda1-1a5f-43d9-8779-c2378415c0eb<EOL>true<EOL>ghadelimiter_fe80bda1-1a5f-43d9-8779-c2378415c0eb<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "status",
+          "value": "",
+          "uuid": "9d4ded3f-5ec6-4076-8b8a-e8ca5094c6e8"
+        }
+      ],
+      "file": "status<<ghadelimiter_9d4ded3f-5ec6-4076-8b8a-e8ca5094c6e8<EOL><EOL>ghadelimiter_9d4ded3f-5ec6-4076-8b8a-e8ca5094c6e8<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "message-id",
+          "value": "MSG-000312",
+          "uuid": "525447a9-0b19-4324-95f0-9e319acfa11c"
+        }
+      ],
+      "file": "message-id<<ghadelimiter_525447a9-0b19-4324-95f0-9e319acfa11c<EOL>MSG-000312<EOL>ghadelimiter_525447a9-0b19-4324-95f0-9e319acfa11c<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "result",
+          "value": "rate_limited",
+          "uuid": "a13ed3fa-637d-4e32-aaef-6f7bc6324dbf"
+        }
+      ],
+      "file": "result<<ghadelimiter_a13ed3fa-637d-4e32-aaef-6f7bc6324dbf<EOL>rate_limited<EOL>ghadelimiter_a13ed3fa-637d-4e32-aaef-6f7bc6324dbf<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "first line\nsecond line",
+          "uuid": "3fa8a681-be9c-4b21-bfa6-65f99c039d0c"
+        }
+      ],
+      "file": "text<<ghadelimiter_3fa8a681-be9c-4b21-bfa6-65f99c039d0c<EOL>first line\nsecond line<EOL>ghadelimiter_3fa8a681-be9c-4b21-bfa6-65f99c039d0c<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "first line\r\nsecond line",
+          "uuid": "1162671c-88b0-43d6-82e5-55e0978bcd40"
+        }
+      ],
+      "file": "text<<ghadelimiter_1162671c-88b0-43d6-82e5-55e0978bcd40<EOL>first line\r\nsecond line<EOL>ghadelimiter_1162671c-88b0-43d6-82e5-55e0978bcd40<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "a lone\rcarriage return",
+          "uuid": "f0a67a48-3ab5-45bc-88e8-e5ecf1d34d8f"
+        }
+      ],
+      "file": "text<<ghadelimiter_f0a67a48-3ab5-45bc-88e8-e5ecf1d34d8f<EOL>a lone\rcarriage return<EOL>ghadelimiter_f0a67a48-3ab5-45bc-88e8-e5ecf1d34d8f<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "a line break at the end\n",
+          "uuid": "2305308f-8cd2-4b2b-a661-0032c348f707"
+        }
+      ],
+      "file": "text<<ghadelimiter_2305308f-8cd2-4b2b-a661-0032c348f707<EOL>a line break at the end\n<EOL>ghadelimiter_2305308f-8cd2-4b2b-a661-0032c348f707<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "\na line break at the start",
+          "uuid": "2477ed9f-0c04-4a2b-bb51-7389b94af6e8"
+        }
+      ],
+      "file": "text<<ghadelimiter_2477ed9f-0c04-4a2b-bb51-7389b94af6e8<EOL>\na line break at the start<EOL>ghadelimiter_2477ed9f-0c04-4a2b-bb51-7389b94af6e8<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "one\n\n\nfour",
+          "uuid": "64a1ea09-af6c-43f4-b1b0-c10064909a63"
+        }
+      ],
+      "file": "text<<ghadelimiter_64a1ea09-af6c-43f4-b1b0-c10064909a63<EOL>one\n\n\nfour<EOL>ghadelimiter_64a1ea09-af6c-43f4-b1b0-c10064909a63<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "100% done, and %0A and %25 as written",
+          "uuid": "52a28c0c-c776-4611-a768-38d15f2073e7"
+        }
+      ],
+      "file": "text<<ghadelimiter_52a28c0c-c776-4611-a768-38d15f2073e7<EOL>100% done, and %0A and %25 as written<EOL>ghadelimiter_52a28c0c-c776-4611-a768-38d15f2073e7<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "a colon: a comma, an equals sign = and << stay",
+          "uuid": "0c557cd7-78cb-4bf8-a9bd-ed8c2998ef5c"
+        }
+      ],
+      "file": "text<<ghadelimiter_0c557cd7-78cb-4bf8-a9bd-ed8c2998ef5c<EOL>a colon: a comma, an equals sign = and << stay<EOL>ghadelimiter_0c557cd7-78cb-4bf8-a9bd-ed8c2998ef5c<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "ghadelimiter_ alone is no delimiter",
+          "uuid": "8cc30d5b-75b8-4ff7-b77f-500aee697608"
+        }
+      ],
+      "file": "text<<ghadelimiter_8cc30d5b-75b8-4ff7-b77f-500aee697608<EOL>ghadelimiter_ alone is no delimiter<EOL>ghadelimiter_8cc30d5b-75b8-4ff7-b77f-500aee697608<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "text",
+          "value": "beyond ASCII: caf\u00e9 \u2713",
+          "uuid": "32b10e68-60f3-4bfc-9ff9-59b739a2341f"
+        }
+      ],
+      "file": "text<<ghadelimiter_32b10e68-60f3-4bfc-9ff9-59b739a2341f<EOL>beyond ASCII: caf\u00e9 \u2713<EOL>ghadelimiter_32b10e68-60f3-4bfc-9ff9-59b739a2341f<EOL>",
+      "stdout": ""
+    },
+    {
+      "calls": [
+        {
+          "name": "ok",
+          "value": "false",
+          "uuid": "efc8e1a6-be3b-43ab-931c-cbdcbc1fe04c"
+        },
+        {
+          "name": "status",
+          "value": "404",
+          "uuid": "2ae7b319-0f9a-445c-910e-4258e75e7a27"
+        },
+        {
+          "name": "attempts",
+          "value": "2",
+          "uuid": "e1804903-a23f-4ae3-a15e-9be10fddff2e"
+        },
+        {
+          "name": "result",
+          "value": "no_service",
+          "uuid": "216dc861-8ae9-4951-aa13-f3fe591faf05"
+        },
+        {
+          "name": "message-id",
+          "value": "",
+          "uuid": "85819d70-e57e-4240-91d1-bd5dbff0c982"
+        }
+      ],
+      "file": "ok<<ghadelimiter_efc8e1a6-be3b-43ab-931c-cbdcbc1fe04c<EOL>false<EOL>ghadelimiter_efc8e1a6-be3b-43ab-931c-cbdcbc1fe04c<EOL>status<<ghadelimiter_2ae7b319-0f9a-445c-910e-4258e75e7a27<EOL>404<EOL>ghadelimiter_2ae7b319-0f9a-445c-910e-4258e75e7a27<EOL>attempts<<ghadelimiter_e1804903-a23f-4ae3-a15e-9be10fddff2e<EOL>2<EOL>ghadelimiter_e1804903-a23f-4ae3-a15e-9be10fddff2e<EOL>result<<ghadelimiter_216dc861-8ae9-4951-aa13-f3fe591faf05<EOL>no_service<EOL>ghadelimiter_216dc861-8ae9-4951-aa13-f3fe591faf05<EOL>message-id<<ghadelimiter_85819d70-e57e-4240-91d1-bd5dbff0c982<EOL><EOL>ghadelimiter_85819d70-e57e-4240-91d1-bd5dbff0c982<EOL>",
+      "stdout": ""
+    }
+  ],
+  "annotations": [
+    {
+      "command": "notice",
+      "title": "Open Messaging",
+      "message": "sender SN-0001: not posted (rate_limited)",
+      "stdout": "::notice title=Open Messaging::sender SN-0001: not posted (rate_limited)<EOL>"
+    },
+    {
+      "command": "notice",
+      "title": "Open Messaging",
+      "message": "",
+      "stdout": "::notice title=Open Messaging::<EOL>"
+    },
+    {
+      "command": "notice",
+      "title": "Open Messaging",
+      "message": "done 100%, really: yes",
+      "stdout": "::notice title=Open Messaging::done 100%25, really: yes<EOL>"
+    },
+    {
+      "command": "notice",
+      "title": "Open Messaging",
+      "message": "a%0Ab holds no line break",
+      "stdout": "::notice title=Open Messaging::a%250Ab holds no line break<EOL>"
+    },
+    {
+      "command": "notice",
+      "title": "Open Messaging",
+      "message": "beyond ASCII: caf\u00e9 \u2713",
+      "stdout": "::notice title=Open Messaging::beyond ASCII: caf\u00e9 \u2713<EOL>"
+    },
+    {
+      "command": "warning",
+      "title": "Open Messaging",
+      "message": "sender SN-0001: not posted (rate_limited)",
+      "stdout": "::warning title=Open Messaging::sender SN-0001: not posted (rate_limited)<EOL>"
+    },
+    {
+      "command": "warning",
+      "title": "Open Messaging",
+      "message": "",
+      "stdout": "::warning title=Open Messaging::<EOL>"
+    },
+    {
+      "command": "warning",
+      "title": "Open Messaging",
+      "message": "done 100%, really: yes",
+      "stdout": "::warning title=Open Messaging::done 100%25, really: yes<EOL>"
+    },
+    {
+      "command": "warning",
+      "title": "Open Messaging",
+      "message": "a%0Ab holds no line break",
+      "stdout": "::warning title=Open Messaging::a%250Ab holds no line break<EOL>"
+    },
+    {
+      "command": "warning",
+      "title": "Open Messaging",
+      "message": "beyond ASCII: caf\u00e9 \u2713",
+      "stdout": "::warning title=Open Messaging::beyond ASCII: caf\u00e9 \u2713<EOL>"
+    },
+    {
+      "command": "error",
+      "title": "Open Messaging",
+      "message": "sender SN-0001: not posted (rate_limited)",
+      "stdout": "::error title=Open Messaging::sender SN-0001: not posted (rate_limited)<EOL>"
+    },
+    {
+      "command": "error",
+      "title": "Open Messaging",
+      "message": "",
+      "stdout": "::error title=Open Messaging::<EOL>"
+    },
+    {
+      "command": "error",
+      "title": "Open Messaging",
+      "message": "done 100%, really: yes",
+      "stdout": "::error title=Open Messaging::done 100%25, really: yes<EOL>"
+    },
+    {
+      "command": "error",
+      "title": "Open Messaging",
+      "message": "a%0Ab holds no line break",
+      "stdout": "::error title=Open Messaging::a%250Ab holds no line break<EOL>"
+    },
+    {
+      "command": "error",
+      "title": "Open Messaging",
+      "message": "beyond ASCII: caf\u00e9 \u2713",
+      "stdout": "::error title=Open Messaging::beyond ASCII: caf\u00e9 \u2713<EOL>"
+    }
+  ],
+  "info": [
+    {
+      "message": "webhook WH-0007: posted as MSG-000312",
+      "stdout": "webhook WH-0007: posted as MSG-000312<EOL>"
+    },
+    {
+      "message": "",
+      "stdout": "<EOL>"
+    },
+    {
+      "message": "  two blanks at the start stay",
+      "stdout": "  two blanks at the start stay<EOL>"
+    },
+    {
+      "message": "two blanks at the end stay  ",
+      "stdout": "two blanks at the end stay  <EOL>"
+    },
+    {
+      "message": "100% and %0A are written as they are",
+      "stdout": "100% and %0A are written as they are<EOL>"
+    },
+    {
+      "message": "beyond ASCII: caf\u00e9 \u2713",
+      "stdout": "beyond ASCII: caf\u00e9 \u2713<EOL>"
+    }
+  ]
+}
