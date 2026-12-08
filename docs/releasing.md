@@ -113,7 +113,8 @@ that the earlier tag is no release.
 - [ ] The workflow token is read-only by default.
 - [ ] Actions may not create or approve pull requests.
 - [ ] Actions must be pinned to a full-length commit SHA.
-- [ ] Allowed actions: GitHub's own, and the ones listed here.
+- [ ] Allowed actions: GitHub's own, the organisation's own (the setting
+      admits them with no pattern), and the ones listed here.
       `ossf/scorecard-action`, `zizmorcore/zizmor-action`, and whatever the
       organisation's required workflow uses (when this was written:
       `tj-actions/changed-files` and `superbrothers/close-pull-request`
@@ -210,15 +211,13 @@ configured protection rules" is off in each.
 Each environment is made, with its rules, before a workflow that names it
 first runs: a job that names an environment that does not exist makes it,
 with no rule at all. So `release` exists before the first `v*` tag is
-pushed, and `probe` and `canary` before their workflows are started.
+pushed, and `canary` before its workflow is started.
 
 - [ ] **`release`:** two or more named reviewers; "Prevent self-review" on;
       deployment tags limited to `v*`.
 - [ ] **`canary`:** deployment branches limited to `main`. It holds the
       secret `CANARY_WEBHOOK` and the variables `CANARY_SENDER` and
       `CANARY_CHANNEL`.
-- [ ] **`probe`** (only while the probe exists): deployment branches limited
-      to `main`.
 
 ## The canary
 
@@ -258,27 +257,35 @@ The repository was created on 8 December 2026.
       automatic Copilot code review; later the same day, before the first
       pull request, also its ruleset with a pull-request rule and the
       required workflow.
-- [ ] A direct push to `main` is refused.
+- [x] A direct push to `main` is refused: a signed commit pushed straight
+      to `main` was refused by both rulesets, the organisation's for its
+      pull-request rule and its required workflow, and this repository's
+      for its pull-request rule and its required checks.
 - [ ] Three test pull requests (a person's, Dependabot's, a fork's) got the
       organisation's required workflow through with the Actions settings
-      above. Any setting that had to stay off, and why. The fork's, opened
-      by an account outside the organisation, waited for approval before
-      any workflow of this repository ran. The person's was the first pull
-      request: the required workflow passed, SHA pinning required and the
-      list of allowed actions in force.
+      above. Any setting that had to stay off, and why: none so far. The
+      person's was the first pull request: the required workflow passed,
+      SHA pinning required and the list of allowed actions in force.
+      Dependabot's was the second: the required workflow's checks for a bot
+      passed, with the same settings in force. Still to see: the fork's,
+      opened by an account outside the organisation, waits for approval
+      before any workflow of this repository runs.
 - [x] With SHA-256, on the first pull request: `actions/checkout`, the
       tests on three systems, the six legs of `selftest` and its job
       `keyless` passed, and GitHub verified a commit signed with an SSH
       key.
-- [ ] With SHA-256, still to see: a workflow that uses the action pinned to
-      its 64-character SHA runs while SHA pinning is required; Dependabot's
-      version updates and CodeQL's default setup run; and at the first
-      release `gh release verify` and the checks under "Pinning and
-      checking a release" in the README work, and Dependabot proposes the
-      release to a consumer that pins the action. If one of these fails
-      before v1.0.0, the repository is made again with SHA-1, which costs
-      little until a consumer pins it.
-- [ ] `selftest` green for a person's pull request and for a push to `main`,
+- [x] With SHA-256, after the first merge: a workflow on a branch of this
+      repository ran the action pinned to the full 64-character SHA of a
+      commit of `main` while SHA pinning was required, and the action's own
+      pinning check took that SHA for a pin; Dependabot's version updates
+      ran and opened a pull request; CodeQL's default setup ran both of its
+      analyses.
+- [ ] With SHA-256, still to see: at the first release `gh release verify`
+      and the checks under "Pinning and checking a release" in the README
+      work, and Dependabot proposes the release to a consumer that pins the
+      action. If one of these fails, the repository is made again with
+      SHA-1, which costs little until a consumer pins it.
+- [x] `selftest` green for a person's pull request and for a push to `main`,
       its job `keyless` included, and its job `logs` read the logs of the
       six legs of `post` and of `keyless`.
 - [ ] Whether a job of a run that Dependabot started is given an identity
@@ -288,19 +295,23 @@ The repository was created on 8 December 2026.
 - [ ] What the rulesets on `main` ask of a pull request through
       `require_extra_approval_for_unattributed_changes`, and whether an
       approval by Copilot counts toward the required one.
-- [ ] The probe (`probe.yml`, which calls `probe-claims.yml`), run from
-      `main`: the issuer of a token; that `workflow_ref` names the calling
-      file and `job_workflow_ref` the called one; whether a job whose
-      environment makes no deployment has the environment in its token; the
-      token's life in seconds and its length in characters; and that the
-      repository's list of deployments shows a record for the control job
-      only.
-- [ ] The probe, run from another branch and from a tag named `main`, with
-      and without a deployment: each job refused before its first step (it
-      ends `failure` with no runner and no step, and no claims line is in
-      the log).
-- [ ] The probe's two files, its branch, the tag named `main` and the
-      `probe` environment removed.
+- [x] The probe (`probe.yml`, which called `probe-claims.yml`), run from
+      `main`: a token's issuer is
+      `https://token.actions.githubusercontent.com`; `workflow_ref` names
+      the calling file and `job_workflow_ref` the called one; a job whose
+      environment makes no deployment has the environment in its token;
+      each token lived 300 seconds and had 2,254 characters; and the
+      repository's list of deployments showed a record only for the job
+      that makes a deployment.
+- [x] The probe, run from another branch and from a tag named `main`, with
+      and without a deployment: each job was refused before its first step.
+      It ended `failure`, with no runner, no step and no log, and GitHub's
+      annotation named the branch or the tag. The refused job that makes a
+      deployment still left a record, with the status `failure`.
+- [ ] The probe removed: its branch and the tag named `main` were deleted
+      after their runs, and its two files were removed by the pull request
+      that recorded it. The `probe` environment is deleted once that pull
+      request is merged.
 - [ ] Whether `uses: $/` (GitHub's reference to the running repository at
       the running commit) takes an action that is the repository's root. If
       it does, the canary and the self-test use it in place of `uses: ./`
