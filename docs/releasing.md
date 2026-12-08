@@ -106,14 +106,14 @@ approved, is never used: the next patch release takes its place, and
 - [ ] The workflow token is read-only by default.
 - [ ] Actions may not create or approve pull requests.
 - [ ] Actions must be pinned to a full-length commit SHA.
-- [ ] Allowed actions: GitHub's own, and `ossf/scorecard-action` and
-      `zizmorcore/zizmor-action`. If the organisation's required workflow
-      comes to run here, add what it uses (on 8 December 2026:
+- [ ] Allowed actions: GitHub's own, and the ones listed here.
+      `ossf/scorecard-action`, `zizmorcore/zizmor-action`, and whatever the
+      organisation's required workflow uses (when this was written:
       `tj-actions/changed-files` and `superbrothers/close-pull-request`
       beside GitHub's own).
-- [ ] If that workflow runs here, each of the last two settings stays on
-      only if it still passes with it, for a person's pull request, for
-      Dependabot's, and for one from a fork (which that workflow must
+- [ ] Each of the last two settings stays on only if the organisation's
+      required workflow still passes with it, for a person's pull request,
+      for Dependabot's, and for one from a fork (which that workflow must
       close). A setting that fails is left off, and the reason is recorded
       under "What the bring-up showed" below.
 - [ ] Approval for running fork pull request workflows: "Require approval
@@ -244,23 +244,30 @@ The repository was created on 8 December 2026.
       later: a commit's id has 64 hexadecimal characters. The first commit
       holds `LICENSE` alone, byte for byte this repository's, signed by
       GitHub and verified.
-- [x] The organisation's rulesets on the repository: only its automatic
-      Copilot code review. Its ruleset with a pull-request rule and the
-      required workflow does not reach this repository, so the rulesets
-      above are all that guard it.
+- [x] The organisation's rulesets on the repository: at first only its
+      automatic Copilot code review; later the same day, before the first
+      pull request, also its ruleset with a pull-request rule and the
+      required workflow.
 - [ ] A direct push to `main` is refused.
-- [ ] A pull request from a fork, opened by an account outside the
-      organisation, waits for approval before any workflow of this
-      repository runs.
-- [ ] With SHA-256: `actions/checkout` and the six legs of `selftest` pass;
-      a workflow that uses the action pinned to its 64-character SHA runs
-      while SHA pinning is required; Dependabot's version updates and
-      CodeQL's default setup run; and at the first release
-      `gh release verify` and the checks under "Pinning and checking a
-      release" in the README work, and Dependabot proposes the release to a
-      consumer that pins the action. If one of these fails before v1.0.0,
-      the repository is made again with SHA-1, which costs little until a
-      consumer pins it.
+- [ ] Three test pull requests (a person's, Dependabot's, a fork's) got the
+      organisation's required workflow through with the Actions settings
+      above. Any setting that had to stay off, and why. The fork's, opened
+      by an account outside the organisation, waited for approval before
+      any workflow of this repository ran. The person's was the first pull
+      request: the required workflow passed, SHA pinning required and the
+      list of allowed actions in force.
+- [x] With SHA-256, on the first pull request: `actions/checkout`, the
+      tests on three systems, the six legs of `selftest` and its job
+      `keyless` passed, and GitHub verified a commit signed with an SSH
+      key.
+- [ ] With SHA-256, still to see: a workflow that uses the action pinned to
+      its 64-character SHA runs while SHA pinning is required; Dependabot's
+      version updates and CodeQL's default setup run; and at the first
+      release `gh release verify` and the checks under "Pinning and
+      checking a release" in the README work, and Dependabot proposes the
+      release to a consumer that pins the action. If one of these fails
+      before v1.0.0, the repository is made again with SHA-1, which costs
+      little until a consumer pins it.
 - [ ] `selftest` green for a person's pull request and for a push to `main`,
       its job `keyless` included, and its job `logs` read the logs of the
       six legs of `post` and of `keyless`.
@@ -268,7 +275,7 @@ The repository was created on 8 December 2026.
       token. `selftest.yml` leaves such a run out of its job `keyless` until
       this is known; a person's push to Dependabot's pull request starts a
       run of that person's, which runs `keyless`.
-- [ ] What the `main` ruleset asks of a pull request through
+- [ ] What the rulesets on `main` ask of a pull request through
       `require_extra_approval_for_unattributed_changes`, and whether an
       approval by Copilot counts toward the required one.
 - [ ] The probe (`probe.yml`, which calls `probe-claims.yml`), run from

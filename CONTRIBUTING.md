@@ -3,7 +3,8 @@
 ## Outside contributions
 
 This repository does not accept code contributions from outside the DFINITY
-organisation yet. A pull request from a fork is closed without review.
+organisation yet. A pull request from a fork is closed automatically by the
+organisation's workflow.
 
 What is welcome:
 
