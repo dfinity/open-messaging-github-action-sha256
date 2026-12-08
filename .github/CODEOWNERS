@@ -1,4 +1,4 @@
-# One team owns every file: a pull request needs the review of a member of
-# @dfinity/infra who did not write it. The team is visible and has write
+# One team owns every file: a pull request needs the approval of a member
+# of @dfinity/infra who did not open it. The team is visible and has write
 # access to this repository (docs/releasing.md, "Code owners").
 * @dfinity/infra

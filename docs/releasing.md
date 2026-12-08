@@ -57,13 +57,18 @@ job's output is not handed over when the runner takes it for a secret.
 Held by a setting below, with no bypass:
 
 - A commit reaches `main` only through a pull request that a code owner
-  approved who neither opened it nor pushed to it last.
+  approved who did not open it. The approval stays through later pushes.
 - Only a maintainer can create a `v*` tag, and nobody can move or delete
   one.
 - The job that publishes waits for a second maintainer.
 
 Not held by any setting:
 
+- That a second person read a change before it reached `main`. A change
+  pushed after an approval can be merged without another review, and the
+  code owner who approved may be the one who pushed to the pull request
+  last: one maintainer can push to a pull request that someone else opened,
+  Dependabot's included, approve it and merge it.
 - That a `v*` tag is signed, on `main` and green. `release.yml` checks all
   three, but the tag is public from the moment it is pushed, and it stays
   when a check fails: a `uses:` line resolves it, and Dependabot proposes
@@ -77,12 +82,14 @@ Not held by any setting:
   key of any account, so `release.yml` cannot tell a maintainer's from
   another's. That a maintainer pushed the tag is held by the tag ruleset.
 
-So one maintainer alone can put a tag, and a release, on a commit. What one
-maintainer cannot do alone is put that commit on `main`. That is why the
-README tells a consumer to check that a tagged commit is on `main` before
-taking its SHA, and why a tag that failed a check, or that nobody
-approved, is never used: the next patch release takes its place, and
-`CHANGELOG.md` says under it that the earlier tag is no release.
+So one maintainer alone can put a tag, and a release, on a commit, and can
+bring onto `main` a change that nobody else read. A commit that reaches
+`main` has a pull request, its required checks and a code owner's approval;
+a commit elsewhere need not have them. That is why the README tells a
+consumer to check that a tagged commit is on `main` before taking its SHA,
+and why a tag that failed a check, or that nobody approved, is never used:
+the next patch release takes its place, and `CHANGELOG.md` says under it
+that the earlier tag is no release.
 
 ## The settings
 
@@ -98,8 +105,8 @@ approved, is never used: the next patch release takes its place, and
 ### Code owners
 
 - [ ] `.github/CODEOWNERS` names one team that is visible, has write access
-      and has two members or more. An author cannot be their own code-owner
-      review.
+      and has two members or more. Whoever opened a pull request cannot
+      approve it.
 
 ### Actions
 
@@ -182,7 +189,8 @@ the repository still attached.
     token and other apps. It does not keep out a workflow that someone with
     write access pushes on a branch, whose token is the same app's: a
     reviewer reads a pull request's changes under `.github/workflows`
-    before trusting its checks.
+    before trusting its checks. A change there pushed after an approval can
+    be merged on the checks it changed, without another review.
 - [ ] **Tags `v*`**, with no bypass actor: no update and no deletion.
 - [ ] **Tags `v*`**, a second ruleset: creation restricted, with the
       maintainers' team as the only bypass actor (a secret team cannot be

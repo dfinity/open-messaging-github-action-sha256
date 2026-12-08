@@ -50,8 +50,8 @@ same pull request.
 ## Pull requests
 
 - Every commit is signed. Pull requests are merged by squash.
-- A pull request needs the approval of a code owner, and a new push asks for
-  it again.
+- A pull request needs the approval of a code owner who did not open it. An
+  approval stays through later pushes.
 - The checks `ci` and `selftest` must pass.
 
 Releasing is described in [docs/releasing.md](docs/releasing.md).

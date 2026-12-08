@@ -6,8 +6,8 @@ each promise is kept in the code. The README says how to use it.
 ## What it is
 
 One JavaScript action on `node24`, with no runtime dependency and no build
-step. `runs.main` is `src/main.mjs`: plain ESM on `node:` built-ins. What is
-reviewed is what runs, and a release tag points at a commit on `main`.
+step. `runs.main` is `src/main.mjs`: plain ESM on `node:` built-ins. What
+is committed is what runs, and a release tag points at a commit on `main`.
 
 The action does one thing: it posts one message into one conversation of an
 Open Messaging install, and reports what became of it as a closed code.
