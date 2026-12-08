@@ -627,9 +627,10 @@ A release is a signed tag on a commit of `main`, published as an immutable
 release after a second maintainer approved it. GitHub does not hold all of
 that by itself: a tag exists, and Dependabot proposes it, from the moment a
 maintainer pushes it. What GitHub does hold is that a commit reaches `main`
-only through a pull request that a second person approved. So take a new
-SHA only after these checks (GitHub CLI 2.81.0 or later); the fourth shows
-that the commit is on `main`:
+only through a pull request that a second person approved; an approval
+stays through later pushes to that pull request. So take a new SHA only
+after these checks (GitHub CLI 2.81.0 or later); the fourth shows that the
+commit is on `main`:
 
 ```sh
 # The release is immutable and attested.

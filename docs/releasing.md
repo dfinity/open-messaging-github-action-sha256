@@ -167,10 +167,12 @@ the repository still attached.
 
 - [ ] **`main`**, with no bypass actor:
   - no deletion and no force-push;
-  - a pull request with one approval, a code owner's review, approval of the
-    last push, and approvals dismissed by a new push; squash as the only
-    merge method; one more approval for a pull request that Copilot opened
-    and no person is credited with, as GitHub sets it by default;
+  - a pull request with one approval and a code owner's review, where an
+    approval stays through later pushes and the last push needs no approval
+    of its own, so a change pushed after an approval can be merged without
+    another review; squash as the only merge method; one more approval for
+    a pull request that Copilot opened and no person is credited with, as
+    GitHub sets it by default;
   - signed commits and linear history;
   - the required checks `ci` and `selftest`, each with GitHub Actions as
     its expected source: without one, a commit status of that name, which
