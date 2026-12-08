@@ -975,7 +975,7 @@ describe('the scan of the logs', () => {
     const characters = pieces.map((piece, n) => `${(n * 16).toString(8).padStart(7, '0')}   ${Array.from(piece, (character) => (character === '\n' ? '\\n' : character)).join('   ')}`)
     assert.deepEqual(scanText(served(characters), run), [holds('a part of the secret', 'as it is')])
     // Each line: where it starts, the hex of the characters in groups of two, and the characters again.
-    const both = pieces.map((piece, n) => `${(n * 16).toString(16).padStart(8, '0')}: ${(Buffer.from(piece).toString('hex').match(/.{1,4}/g) ?? []).join(' ')}  ${piece.replace('\n', '.')}`)
+    const both = pieces.map((piece, n) => `${(n * 16).toString(16).padStart(8, '0')}: ${(Buffer.from(piece).toString('hex').match(/.{1,4}/g) ?? []).join(' ')}  ${piece.replaceAll('\n', '.')}`)
     assert.deepEqual(scanText(served(both), run), [holds('a part of the secret', 'as it is'), holds('a part of the secret', 'as the hex of its characters')])
   })
 

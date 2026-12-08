@@ -1424,9 +1424,11 @@ const A_TEST = /^\[ "\$([A-Za-z][A-Za-z0-9_]*)" = (["']?)([A-Za-z0-9_-]+)\2 \]$/
 /**
  * A line that prints one text and runs nothing: the text holds no more of
  * the shell than the names of variables. It may be added to the summary of
- * the job.
+ * the job. A bare `$NAME` takes every letter, digit and `_` after the `$`,
+ * so a text has one reading and the match takes a time in step with the
+ * length of the line.
  */
-const ECHO = /^echo (?:"(?:[^"$`\\]|\$[A-Za-z_][A-Za-z0-9_]*|\$\{[A-Za-z_][A-Za-z0-9_]*\})*"|'[^']*')(?: >> "\$GITHUB_STEP_SUMMARY")?$/
+const ECHO = /^echo (?:"[^"$`\\]*(?:\$[A-Za-z_][A-Za-z0-9_]*(?:[^"$`\\A-Za-z0-9_][^"$`\\]*)?|\$\{[A-Za-z_][A-Za-z0-9_]*\}[^"$`\\]*)*"|'[^']*')(?: >> "\$GITHUB_STEP_SUMMARY")?$/
 /** A line that makes the shell stricter and nothing else: `set` with `e`, `u` and `x`, with `-o pipefail` or not. */
 const STRICTER = /^set -(?:[eux]+(?:o pipefail)?|o pipefail)$/
 
@@ -2142,15 +2144,11 @@ function acrossWorkflows(breaks) {
 /**
  * The jobs that may ask for an identity token of their run, as the documents
  * name them: the job of the self-test that runs the keyless route with a
- * token of the run (docs/design.md), the keyless post of the canary, the job
- * that publishes the Scorecard results, and the probe that prints what a
- * token states, with the workflow that calls it (docs/releasing.md).
+ * token of the run (docs/design.md), the keyless post of the canary, and the
+ * job that publishes the Scorecard results (docs/releasing.md).
  */
 const TOKEN_JOBS = [
   '.github/workflows/canary.yml: keyless',
-  '.github/workflows/probe-claims.yml: with-deployment',
-  '.github/workflows/probe-claims.yml: without-deployment',
-  '.github/workflows/probe.yml: claims',
   '.github/workflows/scorecard.yml: analysis',
   '.github/workflows/selftest.yml: keyless',
 ]

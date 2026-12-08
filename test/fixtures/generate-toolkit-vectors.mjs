@@ -335,7 +335,7 @@ function between(text, head, tail) {
  * @returns {string} The same text.
  */
 function oneLine(stdout) {
-  check(stdout.endsWith(EOL_MARK) && stdout.indexOf(EOL_MARK) === stdout.length - EOL_MARK.length, `not one line: ${JSON.stringify(stdout)}`)
+  check(stdout.endsWith(EOL_MARK) && !stdout.slice(0, -EOL_MARK.length).includes(EOL_MARK), `not one line: ${JSON.stringify(stdout)}`)
   return stdout
 }
 
