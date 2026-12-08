@@ -1,0 +1,108 @@
+name: Open Messaging notification
+description: Post a notification from a workflow into an Open Messaging channel.
+
+inputs:
+  webhook:
+    description: >-
+      A channel webhook's secret address, as the channel's Integrations tab
+      showed it once. Pass it from a secret. Exactly one of `webhook` and
+      `sender` is set.
+    required: false
+  sender:
+    description: >-
+      A sender's address. With its credential
+      (`.../api/senders/SN-0001/<64 hex>`) it is a secret. The keyless
+      address, with no credential
+      (`https://<gateway canister id>.<domain>/api/senders/SN-0001`), is
+      not: the run's GitHub identity token proves the sender, and the job
+      needs `permissions: id-token: write`.
+    required: false
+  channel:
+    description: >-
+      With `sender`: the conversation to post in, by `CH-` id or by name,
+      on one line of at most 200 characters (one outside the basic plane
+      counts as two), with no tab or other control character. Refused with
+      `webhook`, whose address fixes the channel.
+    required: false
+  message:
+    description: >-
+      The text to post, in Slack's mrkdwn. Exactly one of `message` and
+      `payload` is set.
+    required: false
+  payload:
+    description: >-
+      A Slack-format JSON object to post, instead of `message`. Of its
+      top-level keys `text`, `attachments`, `blocks`, `username`, `icon_url`
+      and `icon_emoji` are sent. At most 1,048,576 characters, nested at
+      most 32 deep. The runner's system bounds an input sooner (128 KiB on
+      Linux), and a longer one can fail the step before the action runs.
+    required: false
+  thread:
+    description: >-
+      The id of a message (`MSG-` and digits, at most 40 characters): post
+      as a reply in its thread. An empty value is no `thread`. An install
+      that does not read threads yet posts the reply into the channel: the
+      action warns when the answer shows that, or when it cannot tell.
+    required: false
+  escape-env:
+    description: >-
+      Names of environment variables, separated by blanks, commas or line
+      breaks, that `message` or a text field of `payload` may reference as
+      `${env:NAME}`, at most 50 of them. Each value is inserted escaped. Put
+      text an outsider chose (a pull request's title, a branch name) here,
+      never straight into the message.
+    required: false
+  allow-mentions:
+    description: >-
+      Which mention tokens are left as written: `none`; `users` (`<@...>`);
+      or `all` (every token, `<!channel>`, `<!here>` and `<!everyone>` too).
+    required: false
+    default: none
+  fail-on-error:
+    description: >-
+      `false`: a failed post is a warning, not a failed step, and so is a
+      refused input.
+    required: false
+    default: 'true'
+  retries:
+    description: >-
+      Repeats of a failed attempt, 0 to 5. Waiting out a rate limit (a 429
+      that answers a post), and the one repeat of a keyless `no_service`,
+      do not count.
+    required: false
+    default: '3'
+  timeout:
+    description: >-
+      The longest the step may take, in seconds (15 to 180), every attempt
+      and every wait included.
+    required: false
+    default: '60'
+
+outputs:
+  ok:
+    description: >-
+      `true` when the message was posted, else `false`: not posted, or not
+      known to be posted. The log says which.
+  status:
+    description: >-
+      The HTTP status of the last answer to a post, or empty when there was
+      none. A later attempt that got no answer leaves it as it was.
+  attempts:
+    description: >-
+      How many times the action tried to post. With a sender that has no
+      credential an attempt begins when the run's identity token is asked
+      for. `0` when nothing was asked of anyone.
+  result:
+    description: >-
+      A closed code for what happened: `ok`, one of the door's own words
+      (such as `rate_limited` or `channel_not_found`), `refused`,
+      `platform_<status>`, `unexpected`, `redirect`, `tls_error`,
+      `network_error`, `timeout`, `no_token`, `bad_token` or `invalid_input`.
+  message-id:
+    description: >-
+      The id of the posted message (`MSG-...`). Empty when the install does
+      not report one.
+
+runs:
+  using: node24
+  main: src/main.mjs

@@ -1,0 +1,20 @@
+{
+  "name": "open-messaging-github-action",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Post notifications from GitHub Actions workflows into Open Messaging channels.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.4.0"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

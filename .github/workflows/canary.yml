@@ -1,0 +1,80 @@
+name: Canary
+
+# One keyless post and one post to a webhook address, each into a test
+# channel of a test install, from `main`, once it is switched on. It is to
+# show that the action still posts against a real install, and it is the
+# first place where an identity token that GitHub issued meets the door.
+#
+# It needs, once a test install exists (docs/releasing.md says how):
+# - the repository variable CANARY_ENABLED set to `true`;
+# - the environment `canary`, kept to `main`, with the variables
+#   CANARY_SENDER (a sender's address without its credential) and
+#   CANARY_CHANNEL, and the secret CANARY_WEBHOOK;
+# - a trust rule of that sender for this repository, limited to this file
+#   and to the environment `canary`.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: canary
+  cancel-in-progress: false
+
+jobs:
+  keyless:
+    name: keyless
+    if: vars.CANARY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: canary
+    permissions:
+      contents: read # to check the repository out
+      id-token: write # to ask for the run's identity token, which proves the sender
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Post without a credential
+        id: post
+        # The action is this repository's root, as the checkout above put it on disk.
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          sender: ${{ vars.CANARY_SENDER }}
+          channel: ${{ vars.CANARY_CHANNEL }}
+          message: 'Canary: a keyless post of run ${{ github.run_id }}, attempt ${{ github.run_attempt }}.'
+      - name: Show the result
+        env:
+          RESULT: ${{ steps.post.outputs.result }}
+          ATTEMPTS: ${{ steps.post.outputs.attempts }}
+          MESSAGE_ID: ${{ steps.post.outputs.message-id }}
+        run: echo "result=$RESULT attempts=$ATTEMPTS message-id=$MESSAGE_ID"
+
+  webhook:
+    name: webhook
+    if: vars.CANARY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: canary
+    permissions:
+      contents: read # to check the repository out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Post to a webhook address
+        id: post
+        # The action is this repository's root, as the checkout above put it on disk.
+        uses: ./ # zizmor: ignore[self-repository]
+        with:
+          webhook: ${{ secrets.CANARY_WEBHOOK }}
+          message: 'Canary: a post to a webhook address of run ${{ github.run_id }}, attempt ${{ github.run_attempt }}.'
+      - name: Show the result
+        env:
+          RESULT: ${{ steps.post.outputs.result }}
+          ATTEMPTS: ${{ steps.post.outputs.attempts }}
+          MESSAGE_ID: ${{ steps.post.outputs.message-id }}
+        run: echo "result=$RESULT attempts=$ATTEMPTS message-id=$MESSAGE_ID"
