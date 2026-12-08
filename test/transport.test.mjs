@@ -3462,6 +3462,34 @@ describe('the transport', () => {
       assert.deepEqual(asked(), [])
     })
 
+    test('the answer to CONNECT is held to 8 192 bytes however it is cut: a longer 200 opens no tunnel, whole or in pieces, and one of 8 192 bytes opens it either way', async (t) => {
+      /** @param {number} total The length of the whole answer, in bytes. */
+      const headOf = (total) => {
+        const start = 'HTTP/1.1 200 Connection Established\r\nx-fill: '
+        const end = '\r\n\r\n'
+        return start + 'a'.repeat(total - start.length - end.length) + end
+      }
+      /** @param {string} text */
+      const inPieces = (text) => [text.slice(0, 4000), text.slice(4000, 8000), text.slice(8000)]
+      for (const [total, expected] of /** @type {[number, ReturnType<typeof failure>][]} */ ([
+        [9216, failure('network_error', false)],
+        [8193, failure('network_error', false)],
+        // The tunnel opened: the handshake reached the door behind it, whose certificate nobody signed.
+        [8192, failure('tls_error', false)],
+      ])) {
+        const head = headOf(total)
+        assert.equal(head.length, total)
+        for (const pieces of [[head], inPieces(head)]) {
+          const door = await startServer(t, { tls: CERT })
+          const proxy = await startServer(t, { respond: tunnelTo(door.port, pieces) })
+          const result = await httpRequest(post(`https://chat.test${HOOK_PATH}`, { env: { https_proxy: `http://127.0.0.1:${proxy.port}` }, deadlineMs: 4000 }))
+          assert.deepEqual(result, expected, `${total} bytes in ${pieces.length} piece(s)`)
+          await closed(door, proxy)
+        }
+      }
+      assert.deepEqual(asked(), [])
+    })
+
     test('a proxy that sends bytes after its 200 is refused: network_error, nothing has left, and its bytes are not read as an answer', async (t) => {
       const forged = answer(200, { 'content-type': JSON_TYPE }, OK_JSON)
       for (const extra of [forged, Buffer.from('\n'), Buffer.from([0x16, 0x03, 0x03, 0x00, 0x02, 0x02, 0x28])]) {

@@ -327,12 +327,14 @@ async function tunnel(proxy, target, open) {
     const onData = (chunk) => {
       chunks.push(chunk)
       size += chunk.length
-      const text = Buffer.concat(chunks).toString('latin1')
-      const end = text.indexOf('\r\n\r\n')
-      if (end === -1) {
-        if (size > PROXY_HEAD_MAX_BYTES) giveUp()
+      // Held to its size however it is cut into chunks: no byte may follow the answer, so all that came is the answer.
+      if (size > PROXY_HEAD_MAX_BYTES) {
+        giveUp()
         return
       }
+      const text = Buffer.concat(chunks).toString('latin1')
+      const end = text.indexOf('\r\n\r\n')
+      if (end === -1) return
       // The client speaks first in the tunnel: bytes after the proxy's answer are not expected.
       if (!/^HTTP\/1\.[01] 200(?: |\r\n)/.test(text) || end + 4 !== text.length) {
         giveUp()
