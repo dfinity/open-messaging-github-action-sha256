@@ -218,6 +218,9 @@ pushed, and `canary` before its workflow is started.
 - [ ] **`canary`:** deployment branches limited to `main`. It holds the
       secret `CANARY_WEBHOOK` and the variables `CANARY_SENDER` and
       `CANARY_CHANNEL`.
+- [ ] No other environment. The one named `copilot` that GitHub made at
+      Copilot's first review here was deleted, as recorded under "What the
+      bring-up showed" below.
 
 ## The canary
 
@@ -261,15 +264,18 @@ The repository was created on 8 December 2026.
       to `main` was refused by both rulesets, the organisation's for its
       pull-request rule and its required workflow, and this repository's
       for its pull-request rule and its required checks.
-- [ ] Three test pull requests (a person's, Dependabot's, a fork's) got the
+- [x] Two test pull requests, a person's and Dependabot's, got the
       organisation's required workflow through with the Actions settings
-      above. Any setting that had to stay off, and why: none so far. The
-      person's was the first pull request: the required workflow passed,
-      SHA pinning required and the list of allowed actions in force.
-      Dependabot's was the second: the required workflow's checks for a bot
-      passed, with the same settings in force. Still to see: the fork's,
+      above, and no setting had to stay off. The person's was the first
+      pull request: the required workflow passed, SHA pinning required and
+      the list of allowed actions in force. Dependabot's was the second:
+      the required workflow's checks for a bot passed, with the same
+      settings in force. A third, from a fork, was not opened: a maintainer
+      decided to skip it. So it was not seen whether a fork's pull request,
       opened by an account outside the organisation, waits for approval
-      before any workflow of this repository runs.
+      before any workflow of this repository runs. Nor was it seen whether
+      the required workflow, which must close such a pull request, passes
+      for it with the same settings in force.
 - [x] With SHA-256, on the first pull request: `actions/checkout`, the
       tests on three systems, the six legs of `selftest` and its job
       `keyless` passed, and GitHub verified a commit signed with an SSH
@@ -308,10 +314,16 @@ The repository was created on 8 December 2026.
       It ended `failure`, with no runner, no step and no log, and GitHub's
       annotation named the branch or the tag. The refused job that makes a
       deployment still left a record, with the status `failure`.
-- [ ] The probe removed: its branch and the tag named `main` were deleted
-      after their runs, and its two files were removed by the pull request
-      that recorded it. The `probe` environment is deleted once that pull
-      request is merged.
+- [x] The probe removed: its branch and the tag named `main` were deleted
+      after their runs, its two files were removed by the pull request that
+      recorded it, and the `probe` environment was deleted once that pull
+      request was merged. GitHub keeps the records of its deployments.
+- [ ] An environment named `copilot`, with no rule and with administrators
+      allowed to bypass, was made by GitHub itself, with no actor in the
+      organisation's audit log, two seconds after Copilot's first review of
+      a pull request here began. It held no secret, no variable and no
+      deployment, and it was deleted on 8 December. Still to see: whether a
+      later review makes it again.
 - [ ] Whether `uses: $/` (GitHub's reference to the running repository at
       the running commit) takes an action that is the repository's root. If
       it does, the canary and the self-test use it in place of `uses: ./`
