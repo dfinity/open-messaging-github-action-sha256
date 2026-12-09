@@ -4,10 +4,10 @@ A GitHub Action that posts a notification from a workflow into an
 [Open Messaging](#what-open-messaging-is) channel.
 
 No release exists yet. `v1.0.0` in the examples below is the first one to
-come: it is cut after the action has posted to a real install with an
-identity token that GitHub issued (see
-[docs/releasing.md](docs/releasing.md)). Until then there is no released
-commit to pin, and the keyless way in has not yet posted to a real install.
+come, and until then there is no released commit to pin. On 9 December 2026
+the action first posted to a real install: once keyless, with an identity
+token that GitHub issued, and once to a webhook address (see "What the
+bring-up showed" in [docs/releasing.md](docs/releasing.md)).
 
 ```yaml
 jobs:

@@ -1,11 +1,11 @@
 name: Canary
 
 # One keyless post and one post to a webhook address, each into a test
-# channel of a test install, from `main`, once it is switched on. It is to
-# show that the action still posts against a real install, and it is the
-# first place where an identity token that GitHub issued meets the door.
+# channel of a real install, from `main`, once it is switched on. It is to
+# show that the action still posts there, and that the install accepts an
+# identity token that GitHub issued.
 #
-# It needs, once a test install exists (docs/releasing.md says how):
+# It needs (docs/releasing.md says how):
 # - the repository variable CANARY_ENABLED set to `true`;
 # - the environment `canary`, kept to `main`, with the variables
 #   CANARY_SENDER (a sender's address without its credential) and
