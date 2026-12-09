@@ -99,8 +99,10 @@ that the earlier tag is no release.
 - [ ] Pull requests: squash merging only; head branches deleted after a
       merge.
 - [ ] Immutable releases on.
-- [ ] No secret at repository level. The one secret of the repository is the
-      canary's, in its environment.
+- [ ] No secret at repository level. The one secret of the repository is
+      the canary's, in its environment. No variable at repository level but
+      the canary's switch, `CANARY_ENABLED`, which is set last, once the
+      rest of the canary is in place (see "The canary").
 
 ### Code owners
 
@@ -225,28 +227,36 @@ pushed, and `canary` before its workflow is started.
 
 ## The canary
 
-Once it is switched on (below), `canary.yml` posts once a day and
-on demand, from `main`, in the `canary` environment: one keyless post and
-one to a webhook address, each into a test channel of a test install. It
-runs with `uses: ./`, so it tests `main` and not the last release.
+Once it is switched on (below), `canary.yml` posts once a day and on
+demand, from `main`, in the `canary` environment: one keyless post and one
+to a webhook address, each into a test channel of a real install. It runs
+with `uses: ./`, so it tests `main` and not the last release.
 
-To switch it on, once a test install exists:
+To switch it on:
 
-1. In the test install, create a test channel, a webhook for it, and a
-   sender that the channel accepts.
-2. Give the sender one trust rule: this repository's owner id and its own id
+1. In the install, create a test channel and a webhook for it. An
+   administrator of the install creates a sender, and the channel's
+   managers accept it in the channel's settings.
+2. The administrator gives the sender one trust rule: this repository's
+   owner id and its own id
    (`gh api repos/dfinity/open-messaging-github-action --jq '{owner: .owner.id, repository: .id}'`),
-   the workflow file `.github/workflows/canary.yml` and the environment
-   `canary`.
+   the workflow file `.github/workflows/canary.yml`, the environment
+   `canary`, and no event, so that the rule holds for the daily run and for
+   one started by hand.
 3. In the `canary` environment, store the webhook's address as the secret
    `CANARY_WEBHOOK`, and the sender's address without its credential and the
    channel as the variables `CANARY_SENDER` and `CANARY_CHANNEL`.
-4. Set the repository variable `CANARY_ENABLED` to `true`.
+4. Set the repository variable `CANARY_ENABLED` to `true`. It is a variable
+   of the repository and not of `canary`: a job's `if:` is decided before
+   the job enters its environment, and does not see that environment's
+   variables. To switch the canary off, delete the variable: both jobs are
+   then skipped.
 
 The canary never presents a wrong secret to a real install.
 
-The first release is cut only after the canary's keyless post has passed
-with a token that GitHub issued.
+The first release was to be cut only after the canary's keyless post had
+passed with a token that GitHub issued. It passed on 9 December 2026: see
+"What the bring-up showed".
 
 ## What the bring-up showed
 
@@ -327,6 +337,15 @@ The repository was created on 8 December 2026.
       the same way, at the first review after the deletion, one second
       after that review began. So it is left as GitHub makes it, as the
       checklist under "Environments" says.
+- [x] The canary: its daily run of 9 December 2026 (id 48245300689), before
+      it was switched on, had both of its jobs skipped. Its first run after
+      it was switched on (id 48313836159), the same day, started by hand
+      from `main`, posted both ways at the first attempt, each post in
+      under five seconds, and each answer carried the id of its message.
+      These were the action's first posts to a real install. For the
+      keyless one, the identity token that GitHub issued passed the
+      action's own checks and the install's, and the run matched the
+      sender's one trust rule.
 - [ ] Whether `uses: $/` (GitHub's reference to the running repository at
       the running commit) takes an action that is the repository's root. If
       it does, the canary and the self-test use it in place of `uses: ./`
